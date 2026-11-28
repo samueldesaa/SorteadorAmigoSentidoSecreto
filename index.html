@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="description" content="Sorteador presencial de Amigo Secreto dos 6 Sentidos com total privacidade e execução 100% local.">
+  <meta name="description" content="Sorteador de Amigo Secreto dos 6 Sentidos com modos presencial e envio individual criptografado pelo WhatsApp.">
   <meta name="theme-color" content="#0d171e">
   <title>Amigo Secreto • Os 6 Sentidos</title>
 
@@ -20,14 +20,14 @@
     <header class="app-header">
       <div class="header-badge">
         <span class="badge-icon">🎁</span>
-        <span class="badge-text">Sorteio Presencial</span>
+        <span class="badge-text" id="header-badge-text">Os 6 Sentidos</span>
       </div>
       <h1 class="app-title">Amigo Secreto</h1>
       <p class="app-subtitle">Edição Especial dos 6 Sentidos</p>
     </header>
 
     <main class="app-main" id="main-content">
-      <!-- TELA 1: INTRODUÇÃO -->
+      <!-- TELA 1: INTRODUÇÃO E ESCOLHA DE MODO -->
       <section class="screen active" id="screen-intro" aria-labelledby="intro-title">
         <div class="card intro-card">
           <div class="card-icon-hero" aria-hidden="true">🎄</div>
@@ -55,7 +55,6 @@
           <div class="participants-box">
             <span class="participants-label">Participantes (6):</span>
             <div class="participants-chips" id="participants-chips">
-              <!-- Renderizados via JS ou estáticos -->
               <span class="chip">Samuel</span>
               <span class="chip">Kaillane</span>
               <span class="chip">Franciele</span>
@@ -76,11 +75,18 @@
             </p>
           </div>
 
-          <!-- Ação Principal -->
-          <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-start-draw">
-            <span>Começar Sorteio</span>
-            <span class="btn-arrow" aria-hidden="true">→</span>
-          </button>
+          <!-- Escolha de Modo -->
+          <div class="mode-selection-group">
+            <span class="mode-group-label">Escolha como realizar o sorteio:</span>
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-mode-presencial">
+              <span>🎉 Sorteio Presencial</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="btn btn-whatsapp btn-block btn-lg" id="btn-mode-whatsapp">
+              <span>📱 Enviar pelo WhatsApp</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -101,7 +107,7 @@
         </div>
       </section>
 
-      <!-- TELA 3: PASSA O CELULAR -->
+      <!-- TELA 3: PASSA O CELULAR (MODO PRESENCIAL) -->
       <section class="screen" id="screen-pass" aria-labelledby="pass-title">
         <div class="card pass-card">
           <div class="progress-counter" id="pass-progress-counter">
@@ -130,7 +136,7 @@
         </div>
       </section>
 
-      <!-- TELA 4: RESULTADO SECRETO -->
+      <!-- TELA 4: RESULTADO SECRETO (USADA EM AMBOS OS MODOS) -->
       <section class="screen" id="screen-result" aria-labelledby="result-heading">
         <div class="card result-card">
           <div class="card-badge-top">
@@ -174,13 +180,13 @@
 
           <!-- Botão para Ocultar Imediatamente -->
           <button type="button" class="btn btn-accent btn-block btn-lg" id="btn-hide-and-next">
-            <span>Ocultar e Passar para o Próximo</span>
+            <span id="hide-btn-text">Ocultar e Passar para o Próximo</span>
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
         </div>
       </section>
 
-      <!-- TELA 5: FINALIZADO / CONCLUSÃO -->
+      <!-- TELA 5: FINALIZADO PRESENCIAL -->
       <section class="screen" id="screen-completed" aria-labelledby="completed-title">
         <div class="card completed-card">
           <div class="celebration-hero" aria-hidden="true">🎉</div>
@@ -210,6 +216,111 @@
           </div>
         </div>
       </section>
+
+      <!-- TELA 6: PAINEL DO ORGANIZADOR WHATSAPP -->
+      <section class="screen" id="screen-whatsapp-hub" aria-labelledby="wa-hub-title">
+        <div class="card whatsapp-hub-card">
+          <div class="card-badge-top badge-green">
+            <span class="badge-dot dot-green"></span> Modo WhatsApp
+          </div>
+
+          <h2 class="card-title" id="wa-hub-title">Resultados para Envio</h2>
+          <p class="hub-subtitle">
+            Gere o link e o código individual para cada participante enviar no privado.
+          </p>
+
+          <!-- Aviso de Privacidade do Organizador -->
+          <div class="privacy-notice" role="note">
+            <div class="privacy-notice-header">
+              <span class="lock-icon" aria-hidden="true">🔒</span>
+              <strong>Sigilo do Organizador Preservado</strong>
+            </div>
+            <p>
+              Os resultados estão criptografados. Você não verá quem cada participante tirou, garantindo que o seu segredo também permaneça intacto.
+            </p>
+          </div>
+
+          <!-- Lista dos 6 Participantes para Envio -->
+          <div class="whatsapp-items-list" id="whatsapp-items-list">
+            <!-- Renderizado dinamicamente via JS -->
+          </div>
+
+          <!-- Ação para reiniciar -->
+          <div class="restart-box">
+            <p class="restart-note">
+              Quer refazer o sorteio? Todos os links gerados serão invalidados.
+            </p>
+            <button type="button" class="btn btn-outline btn-block" id="btn-whatsapp-restart">
+              <span>Novo Sorteio</span>
+              <span class="btn-icon" aria-hidden="true">🔄</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 7: TELA DE DESBLOQUEIO DE LINK PRIVADO (QUEM RECEBE PELO WHATSAPP) -->
+      <section class="screen" id="screen-unlock" aria-labelledby="unlock-title">
+        <div class="card unlock-card">
+          <div class="card-icon-hero" aria-hidden="true">🎁</div>
+
+          <h2 class="card-title" id="unlock-title">Amigo Secreto</h2>
+          <p class="unlock-lead">
+            Olá, <strong id="unlock-giver-name">Participante</strong>!
+          </p>
+          <p class="unlock-sublead">
+            Seu resultado está protegido. Digite seu código pessoal de 4 dígitos enviado no WhatsApp para revelar:
+          </p>
+
+          <form class="unlock-form" id="unlock-form" onsubmit="return false;">
+            <div class="code-input-container">
+              <label for="unlock-code-input" class="visually-hidden">Código pessoal de 4 dígitos</label>
+              <input
+                type="text"
+                id="unlock-code-input"
+                class="code-input"
+                maxlength="4"
+                pattern="[0-9]*"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="••••"
+                required
+              >
+            </div>
+
+            <!-- Alerta de Erro de Código -->
+            <div class="unlock-error-callout" id="unlock-error" role="alert" style="display: none;">
+              <span class="error-icon" aria-hidden="true">❌</span>
+              <span class="error-text" id="unlock-error-text">Código incorreto. Confira os 4 dígitos enviados.</span>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-unlock-submit">
+              <span>Revelar Meu Resultado</span>
+              <span class="btn-icon" aria-hidden="true">👀</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TELA 8: RESULTADO OCULTADO COM SUCESSO (APÓS LINK DO WHATSAPP) -->
+      <section class="screen" id="screen-locked-complete" aria-labelledby="locked-title">
+        <div class="card completed-card">
+          <div class="celebration-hero" aria-hidden="true">🤫</div>
+
+          <h2 class="card-title" id="locked-title">Resultado Ocultado!</h2>
+          <p class="completed-lead">
+            Seu amigo secreto e seu sentido foram apagados da tela com segurança.
+          </p>
+
+          <div class="completed-rules">
+            <h3 class="rules-heading">Lembretes importantes:</h3>
+            <ul class="rules-checklist">
+              <li>🎁 Escolha um presente inspirado no sentido que você tirou.</li>
+              <li>🤐 Mantenha o segredo absoluto até a festa!</li>
+              <li>📱 Se precisar consultar novamente, use o mesmo link e código recebidos no WhatsApp.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Rodapé Discreto -->
@@ -218,6 +329,9 @@
         Amigo Sentido Secreto • Execução 100% local e privada
       </p>
     </footer>
+
+    <!-- Toast Flutuante de Notificação (Copiado) -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
   <script src="script.js"></script>
