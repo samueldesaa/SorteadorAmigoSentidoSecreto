@@ -1,0 +1,15 @@
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Vercel
+.vercel
+
+# Logs e temporários
+*.log
+
+# Arquivo sensível / preferências locais (nunca exportar)
+CLAUDE.md
+

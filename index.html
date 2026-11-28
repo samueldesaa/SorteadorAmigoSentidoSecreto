@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="Sorteador presencial de Amigo Secreto dos 6 Sentidos com total privacidade e execução 100% local.">
+  <meta name="theme-color" content="#0d171e">
+  <title>Amigo Secreto • Os 6 Sentidos</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Header Minimalista -->
+    <header class="app-header">
+      <div class="header-badge">
+        <span class="badge-icon">🎁</span>
+        <span class="badge-text">Sorteio Presencial</span>
+      </div>
+      <h1 class="app-title">Amigo Secreto</h1>
+      <p class="app-subtitle">Edição Especial dos 6 Sentidos</p>
+    </header>
+
+    <main class="app-main" id="main-content">
+      <!-- TELA 1: INTRODUÇÃO -->
+      <section class="screen active" id="screen-intro" aria-labelledby="intro-title">
+        <div class="card intro-card">
+          <div class="card-icon-hero" aria-hidden="true">🎄</div>
+
+          <h2 class="card-title" id="intro-title">Como funciona</h2>
+
+          <p class="intro-description">
+            Cada pessoa receberá alguém do grupo para presentear e <strong>um dos 6 sentidos</strong> associado ao presente.
+          </p>
+
+          <!-- Regra dos Sentidos -->
+          <div class="info-box senses-info">
+            <h3 class="info-title">Os 6 Sentidos da Rodada:</h3>
+            <ul class="senses-list" aria-label="Lista dos 5 sentidos mais um repetido">
+              <li><span class="sense-bullet">👁️</span> <strong>Visão</strong></li>
+              <li><span class="sense-bullet">👂</span> <strong>Audição</strong></li>
+              <li><span class="sense-bullet">👃</span> <strong>Olfato</strong></li>
+              <li><span class="sense-bullet">👅</span> <strong>Paladar</strong></li>
+              <li><span class="sense-bullet">✋</span> <strong>Tato</strong></li>
+              <li class="repeated-sense-item"><span class="sense-bullet">✨</span> <em>1 sentido sorteado para repetir</em></li>
+            </ul>
+          </div>
+
+          <!-- Participantes Fixos -->
+          <div class="participants-box">
+            <span class="participants-label">Participantes (6):</span>
+            <div class="participants-chips" id="participants-chips">
+              <!-- Renderizados via JS ou estáticos -->
+              <span class="chip">Samuel</span>
+              <span class="chip">Kaillane</span>
+              <span class="chip">Franciele</span>
+              <span class="chip">Lauro</span>
+              <span class="chip">Jamily</span>
+              <span class="chip">Salete</span>
+            </div>
+          </div>
+
+          <!-- Privacidade Reassurance -->
+          <div class="privacy-notice" role="note">
+            <div class="privacy-notice-header">
+              <span class="lock-icon" aria-hidden="true">🔒</span>
+              <strong>Privacidade Total no Dispositivo</strong>
+            </div>
+            <p>
+              O sorteio é gerado exclusivamente na memória deste navegador via criptografia local. Nenhum dado é enviado a servidores ou salvo em banco de dados.
+            </p>
+          </div>
+
+          <!-- Ação Principal -->
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-start-draw">
+            <span>Começar Sorteio</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA 2: ANIMAÇÃO DE EMBARALHAMENTO -->
+      <section class="screen" id="screen-shuffling" aria-live="polite">
+        <div class="card shuffle-card">
+          <div class="gift-animation-box" aria-hidden="true">
+            <div class="gift-box">🎁</div>
+            <div class="magic-sparkles">✨</div>
+          </div>
+
+          <h2 class="shuffle-title" id="shuffle-status-title">Sorteando...</h2>
+          <p class="shuffle-subtitle" id="shuffle-status-desc">Embaralhando participantes com segurança...</p>
+
+          <div class="progress-bar-container" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="shuffle-progress-bar">
+            <div class="progress-bar-fill" id="shuffle-progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 3: PASSA O CELULAR -->
+      <section class="screen" id="screen-pass" aria-labelledby="pass-title">
+        <div class="card pass-card">
+          <div class="progress-counter" id="pass-progress-counter">
+            Participante 1 de 6
+          </div>
+
+          <div class="device-pass-icon" aria-hidden="true">📱</div>
+
+          <p class="pass-pretext">Atenção! Passe o celular para:</p>
+
+          <div class="target-name-banner">
+            <h2 class="target-name" id="pass-current-name">Samuel</h2>
+          </div>
+
+          <div class="warning-callout">
+            <span class="warning-icon" aria-hidden="true">⚠️</span>
+            <p class="warning-text">
+              Somente <strong id="pass-warning-name">Samuel</strong> deve olhar para a tela agora.
+            </p>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="btn-reveal-result">
+            <span>Revelar Meu Resultado</span>
+            <span class="btn-icon" aria-hidden="true">👀</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA 4: RESULTADO SECRETO -->
+      <section class="screen" id="screen-result" aria-labelledby="result-heading">
+        <div class="card result-card">
+          <div class="card-badge-top">
+            <span class="badge-dot"></span> Confidencial
+          </div>
+
+          <header class="result-header">
+            <h2 class="result-greeting" id="result-greeting">Olá, Samuel!</h2>
+            <p class="result-instruction">Seu resultado foi sorteado com sucesso:</p>
+          </header>
+
+          <!-- Bloco: Amigo Secreto -->
+          <div class="result-block recipient-block">
+            <span class="result-label">
+              <span class="label-icon" aria-hidden="true">🎁</span> Você tirou:
+            </span>
+            <div class="recipient-display" id="result-recipient-name">
+              <!-- Inserido dinamicamente e zerado ao sair -->
+            </div>
+          </div>
+
+          <!-- Bloco: Sentido Atribuído -->
+          <div class="result-block sense-block">
+            <span class="result-label">
+              <span class="label-icon" aria-hidden="true">✨</span> Seu sentido secreto:
+            </span>
+            <div class="sense-display">
+              <span class="sense-big-emoji" id="result-sense-emoji" aria-hidden="true">👃</span>
+              <div class="sense-text-group">
+                <h3 class="sense-title" id="result-sense-name">Olfato</h3>
+                <p class="sense-tip" id="result-sense-tip">Ex: perfumes, velas aromáticas, cafés ou doces cheirosos</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerta de Sigilo -->
+          <div class="secret-shield">
+            <span class="shield-icon" aria-hidden="true">🤫</span>
+            <p class="shield-text">Não conte para ninguém! Guarde bem este segredo.</p>
+          </div>
+
+          <!-- Botão para Ocultar Imediatamente -->
+          <button type="button" class="btn btn-accent btn-block btn-lg" id="btn-hide-and-next">
+            <span>Ocultar e Passar para o Próximo</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA 5: FINALIZADO / CONCLUSÃO -->
+      <section class="screen" id="screen-completed" aria-labelledby="completed-title">
+        <div class="card completed-card">
+          <div class="celebration-hero" aria-hidden="true">🎉</div>
+
+          <h2 class="card-title" id="completed-title">Tudo pronto!</h2>
+          <p class="completed-lead">
+            Todos os 6 participantes já visualizaram seu amigo secreto e seu sentido.
+          </p>
+
+          <div class="completed-rules">
+            <h3 class="rules-heading">Lembretes para o grande dia:</h3>
+            <ul class="rules-checklist">
+              <li>🎁 O presente deve ter relação com o sentido que você tirou.</li>
+              <li>🤫 Mantenha o segredo até a revelação presencial.</li>
+              <li>❤️ O mais importante é a diversão e o carinho com quem você tirou!</li>
+            </ul>
+          </div>
+
+          <div class="restart-box">
+            <p class="restart-note">
+              Deseja realizar uma nova rodada? O sorteio anterior será completamente apagado da memória.
+            </p>
+            <button type="button" class="btn btn-outline btn-block" id="btn-restart-draw">
+              <span>Novo Sorteio</span>
+              <span class="btn-icon" aria-hidden="true">🔄</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Rodapé Discreto -->
+    <footer class="app-footer">
+      <p class="footer-text">
+        Amigo Sentido Secreto • Execução 100% local e privada
+      </p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
