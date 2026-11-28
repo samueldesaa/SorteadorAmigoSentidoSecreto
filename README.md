@@ -1,21 +1,23 @@
 # 🎁 Amigo Secreto • Edição dos 6 Sentidos
 
-Uma aplicação web estática, moderna, leve e responsiva, desenvolvida para realizar o sorteio presencial de **Amigo Secreto com 6 participantes**, associando a cada pessoa um amigo secreto e um dos **6 sentidos** para guiar a escolha do presente.
+Uma aplicação web estática, moderna, leve e responsiva, desenvolvida para realizar o sorteio de **Amigo Secreto com 6 participantes**, associando a cada pessoa um amigo secreto e um dos **6 sentidos** para guiar a escolha do presente.
 
-O projeto foi construído sob uma premissa fundamental: **privacidade absoluta**. Ele funciona no modelo **"passa o celular"**, com sorteio gerado 100% no navegador e dados mantidos unicamente na memória volátil da sessão.
+O projeto oferece **dois modos completos de sorteio**, ambos com **privacidade local** e sem necessidade de backend ou banco de dados:
+
+1. **🎉 Modo Presencial ("Passa o Celular")**: Ideal para quando o grupo está reunido presencialmente.
+2. **📱 Modo Envio pelo WhatsApp (Links Privados Criptografados)**: Ideal para quando os participantes estão à distância. Gera links individuais protegidos com criptografia AES-GCM e códigos pessoais de 4 dígitos.
 
 ---
 
 ## 👥 Participantes e Sentidos
 
 ### Participantes Fixos
-O sorteio conta com os seguintes 6 participantes, que seguem uma ordem sequencial de visualização:
-1. **Samuel**
-2. **Kaillane**
-3. **Franciele**
-4. **Lauro**
-5. **Jamily**
-6. **Salete**
+- **Samuel**
+- **Kaillane**
+- **Franciele**
+- **Lauro**
+- **Jamily**
+- **Salete**
 
 ### Os 6 Sentidos da Rodada
 Cada participante recebe um sentido secreto que deve inspirar o seu presente:
@@ -28,152 +30,134 @@ Cada participante recebe um sentido secreto que deve inspirar o seu presente:
 
 ---
 
-## 🔒 Princípios de Privacidade e Segurança
+## 🛡️ Modos de Sorteio
 
-Para evitar que qualquer participante descubra o amigo secreto alheio ou que curiosos consigam inspecionar os resultados:
+### 1. 🎉 Modo Presencial ("Passa o Celular")
+- Fluxo sequencial: `Samuel → Kaillane → Franciele → Lauro → Jamily → Salete`.
+- Apenas o participante da vez visualiza seu resultado ao clicar em **"Revelar Meu Resultado"**.
+- Ao clicar em **"Ocultar e Passar para o Próximo"**, o resultado é **imediatamente apagado do DOM**, impedindo que a próxima pessoa veja o conteúdo anterior mesmo se inspecionar a tela.
+- Finaliza quando todos os 6 tiverem visto seus amigos secretos.
 
-- **100% em Memória (Sem Armazenamento)**:
-  - ❌ Sem `localStorage`
-  - ❌ Sem `sessionStorage`
-  - ❌ Sem `cookies`
-  - ❌ Sem `IndexedDB`
-  - ❌ Sem parâmetros na URL (`?pessoa=...` ou `#...`)
-- **Sem Rede / Sem Backend**:
-  - ❌ Sem `fetch()`, `XMLHttpRequest` ou chamadas de API
-  - ❌ Sem banco de dados (Firebase, Supabase, etc.)
-  - ❌ Sem envio de telemetria ou logs confidenciais no `console`
-- **Fluxo "Passa o Celular" e Limpeza do DOM**:
-  - O site nunca exibe todos os pares de uma vez.
-  - Apenas o participante da vez visualiza seu resultado ao clicar em **"Revelar Meu Resultado"**.
-  - Ao clicar em **"Ocultar e Passar para o Próximo"**, o resultado é **imediatamente removido do DOM**, impedindo que a próxima pessoa veja o conteúdo anterior mesmo inspecionando o elemento.
-- **Efemeridade**: Se a página for recarregada (F5), todo o estado é perdido e um novo sorteio precisará ser feito.
+### 2. 📱 Modo Envio pelo WhatsApp
+- O sorteio é realizado no navegador do organizador.
+- O organizador acessa um painel com os 6 participantes, mas **não vê quem cada pessoa tirou** (o sigilo do organizador também é protegido!).
+- Para cada participante, clica-se em **"Gerar Link e Código"**.
+- O sistema gera:
+  - 🔗 **Link Privado Criptografado**: Utiliza o fragmento da URL (`#token=...`), garantindo que os dados cifrados nunca sejam enviados em requisições HTTP para a Vercel ou qualquer servidor.
+  - 🔐 **Código Pessoal de 4 Dígitos**: Gerado com `crypto.getRandomValues()` (ex: `7394`).
+  - 💬 **Mensagem Pronta para WhatsApp**: Formata a mensagem com link e código (sem revelar o amigo secreto na mensagem).
+  - 📋 **Botão Copiar Mensagem** e 🔗 **Copiar Link**.
+- Quando o participante abre o link no seu celular:
+  1. A página cumprimenta o participante pelo nome (ex: *"Olá, Samuel!"*).
+  2. Solicita o código pessoal de 4 dígitos.
+  3. Se o código estiver incorreto: a decriptografia AES-GCM falha e nada é revelado.
+  4. Se o código estiver correto: revela o amigo secreto e o sentido atribuído.
+  5. Botão **"Ocultar Resultado"** apaga imediatamente as informações e limpa a URL.
 
 ---
 
-## 🎲 Como Funciona o Algoritmo do Sorteio
+## 🔐 Como Funciona a Criptografia dos Links Privados
 
-O algoritmo foi desenvolvido para garantir aleatoriedade criptográfica e cumprimento estrito das regras:
+1. **Chave Derivada (PBKDF2)**:
+   O código de 4 dígitos é combinado com um salt criptográfico aleatório de 16 bytes via `PBKDF2` com **100.000 iterações** de `SHA-256` para derivar uma chave simétrica `AES-GCM` de 256 bits.
+2. **Cifragem Autenticada (AES-GCM)**:
+   Os dados do resultado (`giver`, `receiver`, `sense`) são cifrados com `AES-GCM` utilizando um IV aleatório de 12 bytes. A autenticação tag de 128 bits garante que qualquer tentativa de decriptografia com código errado seja rejeitada imediatamente pelo navegador.
+3. **Fragmento de URL (`#token=...`)**:
+   De acordo com os padrões da Web (RFC 3986), o fragmento após `#` reside estritamente no cliente e **nunca é transmitido ao servidor web**. Nem mesmo a Vercel recebe os dados cifrados.
 
-1. **RNG Criptográfico**:
-   Utiliza a Web Crypto API (`window.crypto.getRandomValues`) com rejeição de viés de módulo, superando o pseudogerador comum `Math.random()`.
+---
 
-2. **Permutação Caótica (Derangement)**:
-   - Garante matematicamente que **ninguém tira a si mesmo** ($P_i \neq i$).
-   - Amostragem por rejeição sobre permutações completas de Fisher-Yates, garantindo distribuição uniforme entre todas as 265 permutações caóticas possíveis para $N=6$.
-   - Garante que cada pessoa seja destinatária de **exatamente uma pessoa** (sem repetições).
+## ⚠️ Limitações de Segurança Importantes
 
-3. **Pool de 6 Sentidos**:
-   - Sorteia um dos 5 sentidos clássicos para duplicar.
-   - Embaralha o conjunto de 6 sentidos e atribui um sentido a cada participante.
+Em um sistema estático sem backend e sem banco de dados central:
+- **Sem invalidação de leitura única ("burn-after-read")**: O link pode ser aberto novamente se o participante possuir o código.
+- **Quem tiver o link E o código simultaneamente poderá visualizar o resultado**. Portanto:
+  - O organizador deve enviar cada mensagem exclusivamente no privado do destinatário correspondente.
+  - O código pessoal não deve ser postado em grupos públicos.
+- O sistema oferece privacidade robusta contra acesso casual e bisbilhoteiros, mas **não faz alegações de segurança absoluta**.
 
-4. **Validador Automático**:
-   Antes de apresentar qualquer tela ao usuário, uma função de validação testa rigorosamente:
-   - Se há 6 doadores e 6 receptores.
-   - Se há zero auto-sorteios.
-   - Se todos os participantes estão presentes sem duplicidades.
-   - Se os 5 sentidos originais estão contemplados, sendo exatamente 1 repetido.
+---
+
+## 🔒 Princípios de Privacidade Técnica
+
+- ❌ Sem `localStorage`
+- ❌ Sem `sessionStorage`
+- ❌ Sem `cookies`
+- ❌ Sem `IndexedDB`
+- ❌ Sem parâmetros de busca na URL (`?pessoa=...`)
+- ❌ Sem `fetch()`, `XMLHttpRequest` ou envio de telemetria
+- ❌ Sem vazamento de resultados no console
+
+---
+
+## 💾 Preservação da Versão Anterior
+
+A versão original exclusivamente presencial foi preservada integralmente:
+1. **No Git**:
+   - Branch `main` no commit `ae6fe00` (versão presencial original).
+   - Nova funcionalidade desenvolvida na branch `whatsapp-privado`.
+2. **Em Pasta Local de Backup**:
+   - `backup-presencial/` (dentro do projeto, protegida via `.gitignore`).
+   - `../SorteadorAmigoSentidoSecreto-backup-presencial/` (diretório irmão).
+
+Para alternar de volta para a versão presencial anterior a qualquer momento:
+```bash
+git checkout main
+```
 
 ---
 
 ## 💻 Como Executar Localmente
 
-Como o projeto é estático (HTML, CSS e JavaScript puros), não é obrigatório instalar nada.
+### Opção 1: Direto no navegador
+Basta abrir o arquivo `index.html` em qualquer navegador moderno.
 
-### Opção 1: Abrir diretamente no navegador
-Dê um duplo clique no arquivo `index.html` ou arraste-o para qualquer navegador (Chrome, Safari, Firefox, Edge).
-
-### Opção 2: Servidor local com VS Code / Live Server
-1. Abra a pasta do projeto no VS Code.
-2. Instale a extensão **Live Server** (caso não tenha).
-3. Clique com o botão direito no `index.html` e escolha **Open with Live Server**.
-
-### Opção 3: Servidor rápido via terminal (Python ou Node)
-- **Com Python 3**:
+### Opção 2: Servidor local
+- **Python**:
   ```bash
   python -m http.server 3000
   ```
-  Acesse no navegador: `http://localhost:3000`
-
-- **Com Node.js (npx serve)**:
+- **Node.js**:
   ```bash
   npx serve .
   ```
 
 ---
 
-## 🚀 Como Publicar no GitHub
+## 🧪 Testes Automatizados e Auditoria
 
-1. Inicialize o repositório git na pasta do projeto:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: sorteador de amigo secreto dos 6 sentidos"
-   ```
+No console do desenvolvedor (`F12`), você pode executar testes automatizados:
 
-2. Crie um repositório no seu perfil do GitHub (ex: `SorteadorAmigoSentidoSecreto`).
+- **Auditoria de 1.000 Sorteios**:
+  ```javascript
+  window.__runSecretSantaAudit(1000);
+  ```
+- **Auditoria da Criptografia Web Crypto**:
+  ```javascript
+  await window.__runCryptoAudit();
+  ```
 
-3. Vincule a branch principal e envie os arquivos:
-   ```bash
-   git branch -M main
-   git remote add origin https://github.com/SEU_USUARIO/SorteadorAmigoSentidoSecreto.git
-   git push -u origin main
-   ```
-
----
-
-## ▲ Como Publicar Gratuitamente na Vercel
-
-O projeto já inclui um arquivo `vercel.json` com configurações de segurança e clean URLs pronto para a Vercel.
-
-### Método 1: Pela Interface Web da Vercel (Recomendado)
-1. Acesse [vercel.com](https://vercel.com) e faça login com sua conta do GitHub.
-2. Clique no botão **"Add New..."** → **"Project"**.
-3. Selecione o repositório `SorteadorAmigoSentidoSecreto`.
-4. Em **Framework Preset**, deixe como **Other** (HTML estático).
-5. Clique em **Deploy**.
-6. Em segundos seu site estará no ar com um link gratuito HTTPS (ex: `sorteador-amigo-sentido-secreto.vercel.app`), pronto para ser aberto no celular durante a confraternização!
-
-### Método 2: Pelo Vercel CLI no Terminal
-1. Se possuir a CLI da Vercel instalada:
-   ```bash
-   vercel
-   ```
-2. Para publicar diretamente em produção:
-   ```bash
-   vercel --prod
-   ```
-
----
-
-## 🧪 Testes e Auditoria do Algoritmo
-
-Durante o desenvolvimento ou a qualquer momento no console de desenvolvimento (`F12`), você pode executar uma suíte de auditoria com 1.000 ou 10.000 sorteios simulados:
-
-```javascript
-window.__runSecretSantaAudit(1000);
-```
-
-**Resultado esperado:**
-- `success: true`
-- `selfDrawRate: "0.00%"`
-- `duplicateRecipientsRate: "0.00%"`
-- Distribuição equilibrada do sentido repetido (~20% para cada sentido).
-
-Também está incluso o arquivo de teste Node.js `test-draw.js`:
+Também é possível executar os testes via terminal:
 ```bash
 node test-draw.js
+node test-crypto.js
 ```
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🚀 Publicação no GitHub e Vercel
 
-- **HTML5 Semântico**: Estruturação acessível com tags ARIA e suporte a leitores de tela.
-- **CSS3 Moderno**: Variáveis nativas (Design Tokens), Flexbox, CSS Grid, tipografia fluida e foco Mobile-First.
-- **JavaScript Vanilla (ES6+)**: Sem frameworks pesados ou dependências desnecessárias.
-- **Web Crypto API**: Geração de números aleatórios com alta entropia (`crypto.getRandomValues`).
-- **Vercel**: Hospedagem estática global com HTTPS e CDN de baixa latência.
+```bash
+git add .
+git commit -m "feat: add private WhatsApp secret santa links"
+git push -u origin whatsapp-privado
+```
+
+Deploy na Vercel:
+```bash
+vercel --prod
+```
 
 ---
 
-Boas festas e aproveite a diversão do seu **Amigo Sentido Secreto**! 🎄🎁✨
+Boas festas e aproveite o **Amigo Sentido Secreto**! 🎄🎁✨
